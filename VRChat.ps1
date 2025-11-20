@@ -26,12 +26,16 @@ function Log-Message {
 
 
 function Start-App {
+[CmdletBinding()]
     param(
-        [Parameter(Mandatory)][String] $processName,
+        [Parameter(Mandatory,Position = 0)][String] $processName,
         [Parameter(ValueFromRemainingArguments = $true)] $Args
     )
 
     try {
+        $realArgs = $Args | Where-Object { $_ -and $_.Trim() -ne "" }
+
+
         $process = Get-Process -Name $processName -ErrorAction SilentlyContinue 
 
         if ($process) {
@@ -39,7 +43,12 @@ function Start-App {
         }
         else {
             Log-Message "Launching $processName ..."
-            Start-Process -FilePath $processName @Args
+
+             if ($realArgs.Count -gt 0) {
+            Start-Process -FilePath $processName -ArgumentList $realArgs
+        } else {
+            Start-Process -FilePath $processName
+        }
         }
     }
     catch {
